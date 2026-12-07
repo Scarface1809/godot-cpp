@@ -600,7 +600,7 @@ def generate_builtin_bindings(api, output_dir, build_config, hooks=None):
                 if "arguments" in constructor:
                     for argument in constructor["arguments"]:
                         if is_included(argument["type"], class_name):
-                            if "default_value" in argument and argument["type"] != "Variant":
+                            if builtin_argument_needs_complete_type(argument):
                                 fully_used_classes.add(argument["type"])
                             else:
                                 used_classes.add(argument["type"])
@@ -610,7 +610,7 @@ def generate_builtin_bindings(api, output_dir, build_config, hooks=None):
                 if "arguments" in method:
                     for argument in method["arguments"]:
                         if is_included(argument["type"], class_name):
-                            if "default_value" in argument and argument["type"] != "Variant":
+                            if builtin_argument_needs_complete_type(argument):
                                 fully_used_classes.add(argument["type"])
                             else:
                                 used_classes.add(argument["type"])
@@ -2595,6 +2595,12 @@ def generate_utility_functions(api, output_dir, hooks=None):
 
 
 # Helper functions.
+
+
+def builtin_argument_needs_complete_type(argument):
+    # Object * defaults to nullptr, which only needs a forward declaration.
+    default = argument.get("default_value")
+    return default is not None and argument["type"] != "Variant" and (argument["type"], default) != ("Object", "null")
 
 
 def camel_to_snake(name):
